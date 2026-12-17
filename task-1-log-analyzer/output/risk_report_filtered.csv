@@ -1,0 +1,8 @@
+Device,Event,Event_Detail,Count,First_Seen,Last_Seen,Risk_Level,Recommendation,Reason
+R3,SNMP Authentication Failure,10.0.6.10,3,2025-10-18 09:04:12,2025-10-18 09:05:12,High,Repeated failures from the same source: block it with an ACL or confirm the NMS credentials; rotate the SNMP community / move to SNMPv3.,source 10.0.6.10 failed authentication 3 times (repeated source)
+R3,SNMP Multi-Source Probing,2025-10-20: 5 distinct sources,5,2025-10-20 09:21:48,2025-10-20 09:59:00,Medium,Many different sources are failing SNMP authentication: restrict SNMP to the NMS subnet with an ACL and review for scanning activity.,"failures from 5 different IPs: 10.0.5.11, 10.0.5.66, 10.0.6.33, 10.0.7.77, 10.0.9.55"
+R3,SNMP Authentication Failure,10.0.7.77,1,2025-10-20 09:21:48,2025-10-20 09:21:48,Low,Confirm the source is a known NMS and that its community/credentials are correct.,single failure from 10.0.7.77
+R3,SNMP Authentication Failure,10.0.5.11,1,2025-10-20 09:29:39,2025-10-20 09:29:39,Low,Confirm the source is a known NMS and that its community/credentials are correct.,single failure from 10.0.5.11
+R3,SNMP Authentication Failure,10.0.6.33,1,2025-10-20 09:37:17,2025-10-20 09:37:17,Low,Confirm the source is a known NMS and that its community/credentials are correct.,single failure from 10.0.6.33
+R3,SNMP Authentication Failure,10.0.9.55,1,2025-10-20 09:52:09,2025-10-20 09:52:09,Low,Confirm the source is a known NMS and that its community/credentials are correct.,single failure from 10.0.9.55
+R3,SNMP Authentication Failure,10.0.5.66,1,2025-10-20 09:59:00,2025-10-20 09:59:00,Low,Confirm the source is a known NMS and that its community/credentials are correct.,single failure from 10.0.5.66

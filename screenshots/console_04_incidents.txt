@@ -1,0 +1,38 @@
+Reading 4 file(s) from /home/claude/assessment-submission/task-1-log-analyzer/logs: 2025-10-17-R1-R2.txt, 2025-10-18-R3-R4.txt, 2025-10-19-mixed.txt, 2025-10-20-critical.txt
+Wrote /home/claude/assessment-submission/task-1-log-analyzer/output/events.csv, /home/claude/assessment-submission/task-1-log-analyzer/output/risk_report.csv, /home/claude/assessment-submission/task-1-log-analyzer/output/network_events.db
+
+=== Parsing summary ===
+Events parsed : 109   Unparsable lines skipped: 0
+By category   : Interface=39, CPU=20, BGP=18, SNMP/Security=18, Thermal=14
+By device     : R1=43, R2=19, R3=20, R4=27
+Risk findings : Critical=1, High=6, Medium=13, Low=18
+Thermal alarms: 7 recovered, average recovery 49s
+
+=== Correlated incidents (9) ===
+[Critical] R4  2025-10-18 09:05:20 -> 2025-10-18 09:59:00  (BGP, CPU, Thermal)
+    Probable cause: BGP drops coincide with CPU spikes: possible control-plane overload (route churn or heavy polling). Thermal alarm together with CPU spikes: check cooling; the device may be throttling.
+    Timeline: 09:05:20 BGP Instability (10.20.30.2) | 09:06:11 BGP Excessive Down Events (2025-10-18: 3 down events) | 09:24:44 BGP Instability (192.168.200.2) | 09:45:19 BGP Instability (10.10.10.3) | 09:51:09 Thermal Alarm (Sensor 4) | 09:59:00 CPU Spike (CPU > 80%)
+[Critical] R4  2025-10-20 09:16:05 -> 2025-10-20 09:40:00  (BGP, CPU, Interface, Thermal)
+    Probable cause: BGP drops started before the problems on GigabitEthernet0/4, so they may be a separate issue or a side effect. BGP drops coincide with CPU spikes: possible control-plane overload (route churn or heavy polling). Thermal alarm together with CPU spikes: check cooling; the device may be throttling.
+    Timeline: 09:16:05 BGP Instability (192.168.50.2) | 09:22:55 CPU Spike (CPU > 80%) | 09:31:26 Thermal Alarm (Sensor 2) | 09:38:04 Interface Input Errors (GigabitEthernet0/4) | 09:39:11 Interface Flap (GigabitEthernet0/4)
+[High] R1  2025-10-17 08:04:10 -> 2025-10-17 08:50:10  (BGP, CPU, Interface, SNMP/Security)
+    Probable cause: Link instability on GigabitEthernet0/1 started before the BGP drops and is the likely trigger - fix the link first. BGP drops coincide with CPU spikes: possible control-plane overload (route churn or heavy polling). SNMP authentication failures during CPU spikes: aggressive polling or an SNMP scan may be loading the CPU.
+    Timeline: 08:04:10 Interface Input Errors (GigabitEthernet0/1) | 08:04:30 Interface Flap (GigabitEthernet0/1) | 08:21:11 BGP Instability (10.10.10.2) | 08:38:21 CPU Spike (CPU > 80%) | 08:46:03 SNMP Authentication Failure (10.0.2.55)
+[High] R3  2025-10-18 09:04:12 -> 2025-10-18 09:44:15  (Interface, SNMP/Security, Thermal)
+    Probable cause: Several unrelated symptoms in the same window - review the timeline manually.
+    Timeline: 09:04:12 SNMP Authentication Failure (10.0.6.10) | 09:10:12 Thermal Alarm (Sensor 2) | 09:22:27 Interface Input Errors (GigabitEthernet0/3) | 09:23:05 Interface Flap (GigabitEthernet0/3) | 09:43:28 Thermal Alarm (Sensor 1)
+[Medium] R2  2025-10-17 09:05:00 -> 2025-10-17 09:22:10  (BGP, CPU)
+    Probable cause: BGP drops coincide with CPU spikes: possible control-plane overload (route churn or heavy polling).
+    Timeline: 09:05:00 CPU Spike (CPU > 80%) | 09:20:00 BGP Instability (172.16.0.2)
+[Medium] R1  2025-10-19 06:53:10 -> 2025-10-19 07:07:33  (BGP, Interface, Thermal)
+    Probable cause: Link instability on GigabitEthernet0/1 started before the BGP drops and is the likely trigger - fix the link first.
+    Timeline: 06:53:10 Interface Input Errors (GigabitEthernet0/1) | 06:53:42 Interface Flap (GigabitEthernet0/1) | 07:00:02 BGP Instability (192.168.1.2) | 07:06:55 Thermal Alarm (Sensor 2)
+[Medium] R2  2025-10-19 06:55:20 -> 2025-10-19 07:43:55  (CPU, Interface)
+    Probable cause: Interface problems on GigabitEthernet0/2 coincide with CPU spikes: link flaps cause routing reconvergence load.
+    Timeline: 06:55:20 CPU Spike (CPU > 80%) | 07:01:30 Interface Input Errors (GigabitEthernet0/2) | 07:02:09 Interface Flap (GigabitEthernet0/2)
+[Medium] R1  2025-10-20 09:24:34 -> 2025-10-20 09:55:35  (BGP, CPU, Interface, Thermal)
+    Probable cause: Link instability on GigabitEthernet0/1 started before the BGP drops and is the likely trigger - fix the link first. BGP drops coincide with CPU spikes: possible control-plane overload (route churn or heavy polling). Thermal alarm together with CPU spikes: check cooling; the device may be throttling.
+    Timeline: 09:24:34 Interface Flap (GigabitEthernet0/1) | 09:33:19 CPU Spike (CPU > 80%) | 09:40:59 BGP Instability (172.16.200.2) | 09:54:41 Thermal Alarm (Sensor 4)
+[Low] R4  2025-10-20 10:05:14 -> 2025-10-20 10:06:52  (SNMP/Security, Thermal)
+    Probable cause: Several unrelated symptoms in the same window - review the timeline manually.
+    Timeline: 10:05:14 SNMP Authentication Failure (10.0.8.77) | 10:06:03 Thermal Alarm (Sensor 5)

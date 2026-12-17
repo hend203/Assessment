@@ -1,0 +1,118 @@
+AUDIT REPORT - scope: all devices
+
+1. EXECUTIVE SUMMARY
+7 device(s) reviewed: 20 failed check(s), 7 warning(s), 9 correlated log incident(s).
+Most problematic devices (FAIL count): R6 (5), R4 (4), R7 (3).
+4 High/Critical incident(s) need operational attention - see section 4.
+
+2. PRIORITY ACTIONS
+1. [FAIL] Duplicate IP - affects R4, R7
+2. [FAIL] Router-ID - affects R4, R7
+3. [FAIL] Subnet Overlap - affects R1, R2, R3, R4, R5, R6, R7
+4. [FAIL] OSPF Area Consistency - affects R1, R2, R3, R6
+5. [FAIL] BGP Consistency - affects R5
+6. [FAIL] Loopback0 - affects R6
+7. [FAIL] High-Risk Logs - affects R4
+8. [WARN] ACL Review - affects R6, R7
+9. [WARN] BGP Consistency - affects R3, R7
+10. [WARN] High-Risk Logs - affects R1, R3
+11. [WARN] Router-ID - affects R6
+
+3. FINDINGS AND SUGGESTED FIXES (review before applying!)
+
+R1 (cisco)
+  - [FAIL] Subnet Overlap: GigabitEthernet0/1 10.10.1.0/24 overlaps R6 but neither interface is documented as a link to the other.
+    Suggested fix: Re-address the conflicting interface to an unused subnet from your IP plan (or document the link with a 'Link to <peer>' interface description if it is a genuine shared segment).
+  - [FAIL] OSPF Area Consistency: Subnet 10.10.1.0/24 is in different OSPF areas (R1=area 0, R6=area 1).
+    Suggested fix: This device already uses area 0 (majority/backbone on 10.10.1.0/24); fix R6 instead.
+  - [WARN] High-Risk Logs: 3 High-risk log finding(s).
+
+R2 (huawei)
+  - [FAIL] Subnet Overlap: GigabitEthernet0/0/1 172.16.1.0/24 is shared by 3 devices (R2, R3, R6).
+    Suggested fix: Re-address the conflicting interface to an unused subnet from your IP plan (or document the link with a 'Link to <peer>' interface description if it is a genuine shared segment).
+  - [FAIL] OSPF Area Consistency: Subnet 172.16.1.0/24 is in different OSPF areas (R2=area 0, R3=area 0, R6=area 1).
+    Suggested fix: This device already uses area 0 (majority/backbone on 172.16.1.0/24); fix R6 instead.
+
+R3 (juniper)
+  - [FAIL] Subnet Overlap: ge-0/0/0 172.16.1.0/24 is shared by 3 devices (R2, R3, R6).
+    Suggested fix: Re-address the conflicting interface to an unused subnet from your IP plan (or document the link with a 'Link to <peer>' interface description if it is a genuine shared segment).
+  - [FAIL] OSPF Area Consistency: Subnet 172.16.1.0/24 is in different OSPF areas (R2=area 0, R3=area 0, R6=area 1).
+    Suggested fix: This device already uses area 0 (majority/backbone on 172.16.1.0/24); fix R6 instead.
+  - [WARN] BGP Consistency: Local AS number is not declared in this configuration.
+    Suggested fix: Declare the local AS (Junos: set routing-options autonomous-system <ASN>) so neighbor AS numbers can be verified.
+  - [WARN] High-Risk Logs: 1 High-risk log finding(s).
+
+R4 (cisco)
+  - [FAIL] Duplicate IP: Loopback0 uses 10.0.0.4, which is also configured on R7.
+    Suggested fix: Two devices share this address/router-id. Keep it on the device that owns it per your IP plan and re-address the other (new unique /32 on Loopback0, then set the OSPF/BGP router-id to it and clear the sessions in a maintenance window).
+  - [FAIL] Subnet Overlap: GigabitEthernet0/1 192.168.100.0/24 is shared by 3 devices (R4, R5, R7).
+    Suggested fix: Re-address the conflicting interface to an unused subnet from your IP plan (or document the link with a 'Link to <peer>' interface description if it is a genuine shared segment).
+  - [FAIL] Router-ID: BGP router-id 10.0.0.4 is also used by R7.
+    Suggested fix: Two devices share this address/router-id. Keep it on the device that owns it per your IP plan and re-address the other (new unique /32 on Loopback0, then set the OSPF/BGP router-id to it and clear the sessions in a maintenance window).
+  - [FAIL] High-Risk Logs: 1 Critical and 2 High log finding(s).
+
+R5 (huawei)
+  - [FAIL] Subnet Overlap: GigabitEthernet0/0/0 192.168.100.0/24 is shared by 3 devices (R4, R5, R7).
+    Suggested fix: Re-address the conflicting interface to an unused subnet from your IP plan (or document the link with a 'Link to <peer>' interface description if it is a genuine shared segment).
+  - [FAIL] BGP Consistency: Neighbor 10.0.0.4 is configured as AS 65000 but R7 runs AS 65001.
+    Suggested fix: Either R7 has the wrong local AS, or this neighbor statement is wrong - confirm against the design, then if 65001 is right:
+      bgp 65000
+       peer 10.0.0.4 as-number 65001
+
+R6 (cisco)
+  - [FAIL] Loopback0: Loopback0 is missing.
+    Suggested fix: Create Loopback0 using a unique /32 (router-id 10.0.0.6 is a natural choice):
+      interface Loopback0
+       ip address 10.0.0.6 255.255.255.255
+  - [FAIL] Subnet Overlap: GigabitEthernet0/1 10.10.1.0/24 overlaps R1 but neither interface is documented as a link to the other.
+    Suggested fix: Re-address the conflicting interface to an unused subnet from your IP plan (or document the link with a 'Link to <peer>' interface description if it is a genuine shared segment).
+  - [FAIL] Subnet Overlap: GigabitEthernet0/0 172.16.1.0/24 is shared by 3 devices (R2, R3, R6).
+    Suggested fix: Re-address the conflicting interface to an unused subnet from your IP plan (or document the link with a 'Link to <peer>' interface description if it is a genuine shared segment).
+  - [FAIL] OSPF Area Consistency: Subnet 10.10.1.0/24 is in different OSPF areas (R1=area 0, R6=area 1).
+    Suggested fix: Other routers on 10.10.1.0/24 use area 0; move this device from area 1:
+      router ospf 10
+       no network 10.10.1.0 0.0.0.255 area 1
+       network 10.10.1.0 0.0.0.255 area 0
+  - [FAIL] OSPF Area Consistency: Subnet 172.16.1.0/24 is in different OSPF areas (R2=area 0, R3=area 0, R6=area 1).
+    Suggested fix: Other routers on 172.16.1.0/24 use area 0; move this device from area 1:
+      router ospf 10
+       no network 172.16.1.0 0.0.0.255 area 1
+       network 172.16.1.0 0.0.0.255 area 0
+  - [WARN] Router-ID: OSPF router-id 10.0.0.6 is not configured on any interface of this device.
+    Suggested fix: Either configure 10.0.0.6 on a Loopback0 of this device (this also fixes a missing Loopback0) or set the router-id to an address that exists on the device.
+  - [WARN] ACL Review: ACL access-list 106 contains a 'permit any any' rule.
+    Suggested fix: Replace the permit-any-any rule in access-list 106 with least-privilege rules for the management/user subnets, ending with an explicit deny + log (e.g. Cisco: 'no access-list N permit ip any any', then 'access-list N permit ip <subnet> <wildcard> any' and 'access-list N deny ip any any log').
+
+R7 (huawei)
+  - [FAIL] Duplicate IP: LoopBack0 uses 10.0.0.4, which is also configured on R4.
+    Suggested fix: Two devices share this address/router-id. Keep it on the device that owns it per your IP plan and re-address the other (new unique /32 on Loopback0, then set the OSPF/BGP router-id to it and clear the sessions in a maintenance window).
+  - [FAIL] Subnet Overlap: GigabitEthernet0/0/0 192.168.100.0/24 is shared by 3 devices (R4, R5, R7).
+    Suggested fix: Re-address the conflicting interface to an unused subnet from your IP plan (or document the link with a 'Link to <peer>' interface description if it is a genuine shared segment).
+  - [FAIL] Router-ID: BGP router-id 10.0.0.4 is also used by R4.
+    Suggested fix: Two devices share this address/router-id. Keep it on the device that owns it per your IP plan and re-address the other (new unique /32 on Loopback0, then set the OSPF/BGP router-id to it and clear the sessions in a maintenance window).
+  - [WARN] BGP Consistency: Neighbor 10.0.0.8 does not match any uploaded device.
+  - [WARN] ACL Review: ACL acl 3007 contains a 'permit any any' rule.
+    Suggested fix: Replace the permit-any-any rule in acl 3007 with least-privilege rules for the management/user subnets, ending with an explicit deny + log (e.g. Cisco: 'no access-list N permit ip any any', then 'access-list N permit ip <subnet> <wildcard> any' and 'access-list N deny ip any any log').
+
+4. CORRELATED LOG INCIDENTS
+- [Critical] R4 2025-10-18 09:05:20 -> 2025-10-18 09:59:00 (BGP, CPU, Thermal)
+    Probable cause: BGP drops coincide with CPU spikes: possible control-plane overload (route churn or heavy polling). Thermal alarm together with CPU spikes: check cooling; the device may be throttling.
+- [Critical] R4 2025-10-20 09:16:05 -> 2025-10-20 09:40:00 (BGP, CPU, Interface, Thermal)
+    Probable cause: BGP drops started before the problems on GigabitEthernet0/4, so they may be a separate issue or a side effect. BGP drops coincide with CPU spikes: possible control-plane overload (route churn or heavy polling). Thermal alarm together with CPU spikes: check cooling; the device may be throttling.
+- [High] R1 2025-10-17 08:04:10 -> 2025-10-17 08:50:10 (BGP, CPU, Interface, SNMP/Security)
+    Probable cause: Link instability on GigabitEthernet0/1 started before the BGP drops and is the likely trigger - fix the link first. BGP drops coincide with CPU spikes: possible control-plane overload (route churn or heavy polling). SNMP authentication failures during CPU spikes: aggressive polling or an SNMP scan may be loading the CPU.
+- [High] R3 2025-10-18 09:04:12 -> 2025-10-18 09:44:15 (Interface, SNMP/Security, Thermal)
+    Probable cause: Several unrelated symptoms in the same window - review the timeline manually.
+- [Medium] R2 2025-10-17 09:05:00 -> 2025-10-17 09:22:10 (BGP, CPU)
+    Probable cause: BGP drops coincide with CPU spikes: possible control-plane overload (route churn or heavy polling).
+- [Medium] R1 2025-10-19 06:53:10 -> 2025-10-19 07:07:33 (BGP, Interface, Thermal)
+    Probable cause: Link instability on GigabitEthernet0/1 started before the BGP drops and is the likely trigger - fix the link first.
+- [Medium] R2 2025-10-19 06:55:20 -> 2025-10-19 07:43:55 (CPU, Interface)
+    Probable cause: Interface problems on GigabitEthernet0/2 coincide with CPU spikes: link flaps cause routing reconvergence load.
+- [Medium] R1 2025-10-20 09:24:34 -> 2025-10-20 09:55:35 (BGP, CPU, Interface, Thermal)
+    Probable cause: Link instability on GigabitEthernet0/1 started before the BGP drops and is the likely trigger - fix the link first. BGP drops coincide with CPU spikes: possible control-plane overload (route churn or heavy polling). Thermal alarm together with CPU spikes: check cooling; the device may be throttling.
+- [Low] R4 2025-10-20 10:05:14 -> 2025-10-20 10:06:52 (SNMP/Security, Thermal)
+    Probable cause: Several unrelated symptoms in the same window - review the timeline manually.
+
+5. NOTES
+Findings come from rule-based checks on the uploaded files only; verify on the devices before changing production.

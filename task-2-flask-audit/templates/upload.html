@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Upload{% endblock %}
+{% block content %}
+<h2 style="margin-top:0">Upload configuration and log files</h2>
+<form method="post" enctype="multipart/form-data" class="card">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div class="grid g2">
+<div><label>Device configurations (Cisco IOS, Huawei VRP, Juniper Junos) &ndash; multiple files allowed</label>
+<input type="file" name="configs" multiple accept=".txt,.cfg,.conf"></div>
+<div><label>Syslog files (<code>.log</code> / <code>.txt</code>) &ndash; multiple files allowed</label>
+<input type="file" name="logs" multiple accept=".log,.txt"></div></div>
+<p class="muted">Re-uploading a config replaces that device; re-uploading a log file with the same name replaces its events. Analysis and validation re-run automatically.</p>
+<button>Upload and analyse</button></form>
+<div class="card"><b>No files handy?</b>
+<div class="actions" style="margin-top:8px">
+<form method="post" action="{{ url_for('load_samples') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="secondary">Load bundled sample data</button></form>
+<form method="post" action="{{ url_for('reset') }}" onsubmit="return confirm('Delete all devices, events and results?')"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="danger">Clear all data</button></form></div></div>
+{% endblock %}

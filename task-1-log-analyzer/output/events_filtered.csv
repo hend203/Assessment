@@ -1,0 +1,9 @@
+ID,Timestamp,Device,Severity,Category,Event_type,Interface,Bgp_neighbor,Source_ip,Threshold,Sensor,Duration_seconds,Risk_level,Message,Source_file
+32,2025-10-18 09:04:12,R3,ERROR,SNMP/Security,snmp_auth_failure,,,10.0.6.10,,,,High,SNMP authentication failure from 10.0.6.10,2025-10-18-R3-R4.txt
+33,2025-10-18 09:04:42,R3,ERROR,SNMP/Security,snmp_auth_failure,,,10.0.6.10,,,,High,SNMP authentication failure from 10.0.6.10,2025-10-18-R3-R4.txt
+34,2025-10-18 09:05:12,R3,ERROR,SNMP/Security,snmp_auth_failure,,,10.0.6.10,,,,High,SNMP authentication failure from 10.0.6.10,2025-10-18-R3-R4.txt
+85,2025-10-20 09:21:48,R3,ERROR,SNMP/Security,snmp_auth_failure,,,10.0.7.77,,,,Medium,SNMP authentication failure from 10.0.7.77,2025-10-20-critical.txt
+90,2025-10-20 09:29:39,R3,ERROR,SNMP/Security,snmp_auth_failure,,,10.0.5.11,,,,Medium,SNMP authentication failure from 10.0.5.11,2025-10-20-critical.txt
+95,2025-10-20 09:37:17,R3,ERROR,SNMP/Security,snmp_auth_failure,,,10.0.6.33,,,,Medium,SNMP authentication failure from 10.0.6.33,2025-10-20-critical.txt
+101,2025-10-20 09:52:09,R3,ERROR,SNMP/Security,snmp_auth_failure,,,10.0.9.55,,,,Medium,SNMP authentication failure from 10.0.9.55,2025-10-20-critical.txt
+104,2025-10-20 09:59:00,R3,ERROR,SNMP/Security,snmp_auth_failure,,,10.0.5.66,,,,Medium,SNMP authentication failure from 10.0.5.66,2025-10-20-critical.txt

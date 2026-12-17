@@ -1,0 +1,34 @@
+Reading 4 file(s) from /home/claude/assessment-submission/task-1-log-analyzer/logs: 2025-10-17-R1-R2.txt, 2025-10-18-R3-R4.txt, 2025-10-19-mixed.txt, 2025-10-20-critical.txt
+Wrote /home/claude/assessment-submission/task-1-log-analyzer/output/events.csv, /home/claude/assessment-submission/task-1-log-analyzer/output/risk_report.csv, /home/claude/assessment-submission/task-1-log-analyzer/output/network_events.db
+
+=== Parsing summary ===
+Events parsed : 109   Unparsable lines skipped: 0
+By category   : Interface=39, CPU=20, BGP=18, SNMP/Security=18, Thermal=14
+By device     : R1=43, R2=19, R3=20, R4=27
+Risk findings : Critical=1, High=6, Medium=13, Low=18
+Thermal alarms: 7 recovered, average recovery 49s
+
+Active filters: {'device': ['r3'], 'category': ['SNMP/Security']}
+
+=== Events (8 match) ===
+Time                 Dev  Sev    Category       Interface  BGP_Neighbor  Src_IP     Thr  Risk    Message                                   
+-------------------  ---  -----  -------------  ---------  ------------  ---------  ---  ------  ------------------------------------------
+2025-10-18 09:04:12  R3   ERROR  SNMP/Security                           10.0.6.10       High    SNMP authentication failure from 10.0.6.10
+2025-10-18 09:04:42  R3   ERROR  SNMP/Security                           10.0.6.10       High    SNMP authentication failure from 10.0.6.10
+2025-10-18 09:05:12  R3   ERROR  SNMP/Security                           10.0.6.10       High    SNMP authentication failure from 10.0.6.10
+2025-10-20 09:21:48  R3   ERROR  SNMP/Security                           10.0.7.77       Medium  SNMP authentication failure from 10.0.7.77
+2025-10-20 09:29:39  R3   ERROR  SNMP/Security                           10.0.5.11       Medium  SNMP authentication failure from 10.0.5.11
+2025-10-20 09:37:17  R3   ERROR  SNMP/Security                           10.0.6.33       Medium  SNMP authentication failure from 10.0.6.33
+2025-10-20 09:52:09  R3   ERROR  SNMP/Security                           10.0.9.55       Medium  SNMP authentication failure from 10.0.9.55
+2025-10-20 09:59:00  R3   ERROR  SNMP/Security                           10.0.5.66       Medium  SNMP authentication failure from 10.0.5.66
+
+=== Risk report (7 match) ===
+Risk    Device  Event                        Event_Detail                    Count  First_Seen           Last_Seen          
+------  ------  ---------------------------  ------------------------------  -----  -------------------  -------------------
+High    R3      SNMP Authentication Failure  10.0.6.10                       3      2025-10-18 09:04:12  2025-10-18 09:05:12
+Medium  R3      SNMP Multi-Source Probing    2025-10-20: 5 distinct sources  5      2025-10-20 09:21:48  2025-10-20 09:59:00
+Low     R3      SNMP Authentication Failure  10.0.7.77                       1      2025-10-20 09:21:48  2025-10-20 09:21:48
+Low     R3      SNMP Authentication Failure  10.0.5.11                       1      2025-10-20 09:29:39  2025-10-20 09:29:39
+Low     R3      SNMP Authentication Failure  10.0.6.33                       1      2025-10-20 09:37:17  2025-10-20 09:37:17
+Low     R3      SNMP Authentication Failure  10.0.9.55                       1      2025-10-20 09:52:09  2025-10-20 09:52:09
+Low     R3      SNMP Authentication Failure  10.0.5.66                       1      2025-10-20 09:59:00  2025-10-20 09:59:00

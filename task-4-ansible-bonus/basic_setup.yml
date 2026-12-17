@@ -1,0 +1,59 @@
+---
+# basic_setup.yml - basic Ansible workflow on two Linux VMs:
+# facts -> package -> folder -> copy file -> service check. Safe to run repeatedly (idempotent).
+- name: Basic setup for lab VMs
+  hosts: all
+  become: true
+  gather_facts: true
+
+  vars:
+    package_name: tree
+    lab_dir: /tmp/ansible_lab
+
+  tasks:
+    - name: Show hostname, OS family, IP address and uptime (from gathered facts)
+      ansible.builtin.debug:
+        msg:
+          - "Hostname  : {{ ansible_facts['hostname'] }}"
+          - "OS family : {{ ansible_facts['os_family'] }} ({{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }})"
+          - "IP address: {{ ansible_facts['default_ipv4']['address'] | default('n/a') }}"
+          - "Uptime    : {{ (ansible_facts['uptime_seconds'] | default(0) | int / 3600) | round(2) }} hours"
+
+    - name: Install the {{ package_name }} package
+      ansible.builtin.package:
+        name: "{{ package_name }}"
+        state: present
+
+    - name: Create the lab folder {{ lab_dir }}
+      ansible.builtin.file:
+        path: "{{ lab_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy the MOTD message file to the lab folder
+      ansible.builtin.copy:
+        src: files/motd.txt
+        dest: "{{ lab_dir }}/motd.txt"
+        mode: "0644"
+
+    - name: Copy the MOTD message to /etc/motd
+      ansible.builtin.copy:
+        src: files/motd.txt
+        dest: /etc/motd
+        mode: "0644"
+
+    - name: Collect service facts
+      ansible.builtin.service_facts:
+
+    - name: Pick the SSH service name for this OS (ssh on Debian/Ubuntu, sshd on RedHat and others)
+      ansible.builtin.set_fact:
+        ssh_service: >-
+          {{ 'ssh.service' if 'ssh.service' in ansible_facts.services
+             else ('sshd.service' if 'sshd.service' in ansible_facts.services else 'unknown') }}
+
+    - name: Report the SSH service status
+      ansible.builtin.debug:
+        msg: >-
+          {% if ssh_service == 'unknown' %}No ssh/sshd service found on {{ ansible_facts['hostname'] }} (service name differs on this OS).
+          {% else %}{{ ssh_service }} on {{ ansible_facts['hostname'] }} is {{ ansible_facts.services[ssh_service].state }}
+          (start-up: {{ ansible_facts.services[ssh_service].status | default('n/a') }}).{% endif %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}
+{% macro bars(items) %}
+{% set top = (items | map(attribute=1) | max) if items else 0 %}
+{% for name, val in items %}<div class="bar"><div class="name" title="{{ name }}">{{ name }}</div><div class="track"><div class="fill" style="width:{{ (val / top * 100) if top else 0 }}%"></div></div><div class="val">{{ val }}</div></div>
+{% else %}<div class="empty">No data</div>{% endfor %}
+{% endmacro %}
+{% block content %}
+<form class="filters card" method="get">
+<div><label>Hostname</label><input type="text" name="hostname" value="{{ f.hostname }}" placeholder="e.g. R1"></div>
+<div><label>Protocol</label><select name="protocol"><option value="">All</option>{% for p in ['OSPF','BGP','NONE'] %}<option value="{{ p }}" {{ 'selected' if f.protocol==p }}>{{ p if p!='NONE' else 'No routing protocol' }}</option>{% endfor %}</select></div>
+<div><label>Validation status</label><select name="status"><option value="">All</option>{% for s in statuses %}<option {{ 'selected' if f.status==s }}>{{ s }}</option>{% endfor %}</select></div>
+<div><label>Log risk level</label><select name="risk"><option value="">High + Critical</option>{% for r in risks %}<option {{ 'selected' if f.risk==r }}>{{ r }}</option>{% endfor %}</select></div>
+<button>Apply</button><a class="btn secondary" href="{{ url_for('dashboard') }}">Reset</a>
+</form>
+
+{% if not devices and not validations %}
+<div class="card empty">No data yet. <a href="{{ url_for('upload') }}">Upload files</a> or load the bundled sample data.</div>
+{% endif %}
+
+<div class="grid g5">
+<div class="card stat"><b>{{ counts.devices }}</b><span>Devices</span></div>
+<div class="card stat"><b>{{ counts.interfaces }}</b><span>Interfaces</span></div>
+<div class="card stat"><b style="color:var(--fail)">{{ counts.fail }}</b><span>Validation FAIL</span></div>
+<div class="card stat"><b style="color:var(--warn)">{{ counts.warn }}</b><span>Validation WARN</span></div>
+<div class="card stat"><b style="color:#dd6b20">{{ counts.high_risk }}</b><span>High/Critical log findings</span></div>
+</div>
+
+<h2>Validation summary</h2>
+<div class="tablewrap"><table><thead><tr><th>Check</th><th>PASS</th><th>WARN</th><th>FAIL</th></tr></thead><tbody>
+{% for check, c in matrix.items() | sort %}<tr><td>{{ check }}</td><td>{{ c.PASS }}</td><td>{{ c.WARN }}</td><td>{{ c.FAIL }}</td></tr>
+{% else %}<tr><td colspan="4" class="empty">No validation results</td></tr>{% endfor %}</tbody></table></div>
+
+<div class="grid g2">
+<div><h2>BGP vs OSPF routers</h2><div class="card">{{ bars(proto_chart) }}</div></div>
+<div><h2>Interfaces per device</h2><div class="card">{{ bars(iface_chart) }}</div></div>
+</div>
+
+<h2>Correlated incidents</h2>
+<div class="tablewrap"><table><thead><tr><th>Risk</th><th>Device</th><th>Window</th><th>Event families</th><th>Probable cause</th></tr></thead><tbody>
+{% for i in incidents %}<tr><td><span class="badge {{ i.risk_level }}">{{ i.risk_level }}</span></td><td><a href="{{ url_for('device', hostname=i.device_name) }}">{{ i.device_name }}</a></td><td>{{ i.start_time }}<br>{{ i.end_time }}</td><td>{{ i.families }}</td><td>{{ i.hypothesis }}</td></tr>
+{% else %}<tr><td colspan="5" class="empty">No correlated incidents</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Want a prioritised fix plan? Open the <a href="{{ url_for('assistant') }}">AI Assistant</a>.</p>
+
+<h2>Validation results ({{ validations | length }})</h2>
+<div class="tablewrap"><table><thead><tr><th>Device</th><th>Check</th><th>Status</th><th>Message</th></tr></thead><tbody>
+{% for v in validations %}<tr><td>{% if v.device_id %}<a href="{{ url_for('device', hostname=v.hostname) }}">{{ v.hostname }}</a>{% else %}{{ v.hostname }}{% endif %}</td>
+<td>{{ v.check_name }}</td><td><span class="badge {{ v.status }}">{{ v.status }}</span></td><td>{{ v.message }}</td></tr>
+{% else %}<tr><td colspan="4" class="empty">Nothing matches the filters</td></tr>{% endfor %}</tbody></table></div>
+
+<h2>Recent {{ f.risk or 'high-risk' }} log events</h2>
+<div class="tablewrap"><table><thead><tr><th>Time</th><th>Device</th><th>Category</th><th>Message</th><th>Risk</th></tr></thead><tbody>
+{% for e in events %}<tr><td>{{ e.timestamp }}</td><td><a href="{{ url_for('device', hostname=e.device_name) }}">{{ e.device_name }}</a></td><td>{{ e.category }}</td><td>{{ e.message }}</td><td><span class="badge {{ e.risk_level }}">{{ e.risk_level }}</span></td></tr>
+{% else %}<tr><td colspan="5" class="empty">No events at this risk level</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Full risk summary with recommendations: <a href="{{ url_for('export', format='csv', table='risks') }}">risks CSV</a>.</p>
+
+<h2>Devices ({{ devices | length }})</h2>
+<div class="tablewrap"><table><thead><tr><th>Hostname</th><th>Vendor</th><th>Loopback0</th><th>OSPF areas</th><th>BGP AS</th><th>Interfaces</th></tr></thead><tbody>
+{% for d in devices %}<tr><td><a href="{{ url_for('device', hostname=d.hostname) }}">{{ d.hostname }}</a></td><td>{{ d.vendor }}</td>
+<td>{% if d.loopback0_present %}{{ d.loopback0_ip }}{% else %}<span class="badge FAIL">missing</span>{% endif %}</td>
+<td>{{ d.ospf_areas if d.ospf_enabled else '-' }}</td><td>{{ d.bgp_asn or ('?' if d.bgp_enabled else '-') }}</td><td>{{ d.iface_count }}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">No devices</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

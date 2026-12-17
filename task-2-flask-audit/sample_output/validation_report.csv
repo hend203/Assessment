@@ -1,0 +1,53 @@
+Hostname,Check_Name,Status,Message,Created_At
+R1,OSPF Area Consistency,FAIL,"Subnet 10.10.1.0/24 is in different OSPF areas (R1=area 0, R6=area 1).",2026-12-16 10:15:26
+R1,Subnet Overlap,FAIL,GigabitEthernet0/1 10.10.1.0/24 overlaps R6 but neither interface is documented as a link to the other.,2026-12-16 10:15:26
+R2,OSPF Area Consistency,FAIL,"Subnet 172.16.1.0/24 is in different OSPF areas (R2=area 0, R3=area 0, R6=area 1).",2026-12-16 10:15:26
+R2,Subnet Overlap,FAIL,"GigabitEthernet0/0/1 172.16.1.0/24 is shared by 3 devices (R2, R3, R6).",2026-12-16 10:15:26
+R3,OSPF Area Consistency,FAIL,"Subnet 172.16.1.0/24 is in different OSPF areas (R2=area 0, R3=area 0, R6=area 1).",2026-12-16 10:15:26
+R3,Subnet Overlap,FAIL,"ge-0/0/0 172.16.1.0/24 is shared by 3 devices (R2, R3, R6).",2026-12-16 10:15:26
+R4,Duplicate IP,FAIL,"Loopback0 uses 10.0.0.4, which is also configured on R7.",2026-12-16 10:15:26
+R4,High-Risk Logs,FAIL,1 Critical and 2 High log finding(s).,2026-12-16 10:15:26
+R4,Router-ID,FAIL,BGP router-id 10.0.0.4 is also used by R7.,2026-12-16 10:15:26
+R4,Subnet Overlap,FAIL,"GigabitEthernet0/1 192.168.100.0/24 is shared by 3 devices (R4, R5, R7).",2026-12-16 10:15:26
+R5,BGP Consistency,FAIL,Neighbor 10.0.0.4 is configured as AS 65000 but R7 runs AS 65001.,2026-12-16 10:15:26
+R5,Subnet Overlap,FAIL,"GigabitEthernet0/0/0 192.168.100.0/24 is shared by 3 devices (R4, R5, R7).",2026-12-16 10:15:26
+R6,Loopback0,FAIL,Loopback0 is missing.,2026-12-16 10:15:26
+R6,OSPF Area Consistency,FAIL,"Subnet 10.10.1.0/24 is in different OSPF areas (R1=area 0, R6=area 1).",2026-12-16 10:15:26
+R6,OSPF Area Consistency,FAIL,"Subnet 172.16.1.0/24 is in different OSPF areas (R2=area 0, R3=area 0, R6=area 1).",2026-12-16 10:15:26
+R6,Subnet Overlap,FAIL,GigabitEthernet0/1 10.10.1.0/24 overlaps R1 but neither interface is documented as a link to the other.,2026-12-16 10:15:26
+R6,Subnet Overlap,FAIL,"GigabitEthernet0/0 172.16.1.0/24 is shared by 3 devices (R2, R3, R6).",2026-12-16 10:15:26
+R7,Duplicate IP,FAIL,"LoopBack0 uses 10.0.0.4, which is also configured on R4.",2026-12-16 10:15:26
+R7,Router-ID,FAIL,BGP router-id 10.0.0.4 is also used by R4.,2026-12-16 10:15:26
+R7,Subnet Overlap,FAIL,"GigabitEthernet0/0/0 192.168.100.0/24 is shared by 3 devices (R4, R5, R7).",2026-12-16 10:15:26
+R1,High-Risk Logs,WARN,3 High-risk log finding(s).,2026-12-16 10:15:26
+R3,BGP Consistency,WARN,Local AS number is not declared in this configuration.,2026-12-16 10:15:26
+R3,High-Risk Logs,WARN,1 High-risk log finding(s).,2026-12-16 10:15:26
+R6,ACL Review,WARN,ACL access-list 106 contains a 'permit any any' rule.,2026-12-16 10:15:26
+R6,Router-ID,WARN,OSPF router-id 10.0.0.6 is not configured on any interface of this device.,2026-12-16 10:15:26
+R7,ACL Review,WARN,ACL acl 3007 contains a 'permit any any' rule.,2026-12-16 10:15:26
+R7,BGP Consistency,WARN,Neighbor 10.0.0.8 does not match any uploaded device.,2026-12-16 10:15:26
+R1,ACL Review,PASS,"1 ACL(s), no permit-any-any rule.",2026-12-16 10:15:26
+R1,Duplicate IP,PASS,No IP address is shared with another device.,2026-12-16 10:15:26
+R1,Loopback0,PASS,Loopback0 is present with 10.0.0.1/32.,2026-12-16 10:15:26
+R1,Router-ID,PASS,Router-ID is unique and matches an interface address.,2026-12-16 10:15:26
+R2,ACL Review,PASS,"1 ACL(s), no permit-any-any rule.",2026-12-16 10:15:26
+R2,Duplicate IP,PASS,No IP address is shared with another device.,2026-12-16 10:15:26
+R2,High-Risk Logs,PASS,No High/Critical log findings.,2026-12-16 10:15:26
+R2,Loopback0,PASS,LoopBack0 is present with 10.0.0.2/32.,2026-12-16 10:15:26
+R2,Router-ID,PASS,Router-ID is unique and matches an interface address.,2026-12-16 10:15:26
+R3,ACL Review,PASS,"1 ACL(s), no permit-any-any rule.",2026-12-16 10:15:26
+R3,Duplicate IP,PASS,No IP address is shared with another device.,2026-12-16 10:15:26
+R3,Loopback0,PASS,lo0 is present with 10.0.0.3/32.,2026-12-16 10:15:26
+R3,Router-ID,PASS,Router-ID is unique and matches an interface address.,2026-12-16 10:15:26
+R4,ACL Review,PASS,"1 ACL(s), no permit-any-any rule.",2026-12-16 10:15:26
+R4,BGP Consistency,PASS,AS 65000: all 2 neighbor(s) match known devices.,2026-12-16 10:15:26
+R4,Loopback0,PASS,Loopback0 is present with 10.0.0.4/32.,2026-12-16 10:15:26
+R5,ACL Review,PASS,"1 ACL(s), no permit-any-any rule.",2026-12-16 10:15:26
+R5,Duplicate IP,PASS,No IP address is shared with another device.,2026-12-16 10:15:26
+R5,High-Risk Logs,PASS,No log events uploaded for this device.,2026-12-16 10:15:26
+R5,Loopback0,PASS,LoopBack0 is present with 10.0.0.5/32.,2026-12-16 10:15:26
+R5,Router-ID,PASS,Router-ID is unique and matches an interface address.,2026-12-16 10:15:26
+R6,Duplicate IP,PASS,No IP address is shared with another device.,2026-12-16 10:15:26
+R6,High-Risk Logs,PASS,No log events uploaded for this device.,2026-12-16 10:15:26
+R7,High-Risk Logs,PASS,No log events uploaded for this device.,2026-12-16 10:15:26
+R7,Loopback0,PASS,LoopBack0 is present with 10.0.0.4/32.,2026-12-16 10:15:26

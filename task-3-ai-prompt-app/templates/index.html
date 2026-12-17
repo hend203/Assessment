@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<form class="card" id="askForm" method="post"
+      action="{{ url_for('ask') }}"
+      data-max="{{ max_chars }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label for="template">Prompt template</label>
+<select id="template" name="template">{% for key, t in templates.items() %}<option value="{{ key }}" {{ 'selected' if form.get('template') == key }}>{{ t.label }}</option>{% endfor %}</select>
+<label for="prompt">Your prompt</label>
+<textarea id="prompt" name="prompt" placeholder="Type your question or paste text here...">{{ form.get('prompt', '') }}</textarea>
+<div class="row"><span class="count" id="count">0 / {{ max_chars }}</span><button id="submitBtn" type="submit">Send</button></div>
+</form>
+<div id="result">
+{% if message and status == 'error' %}<div class="msg error" role="alert">{{ message }}</div>{% endif %}
+{% if response %}<div class="card"><b>Response</b> <span class="muted">({{ 'real API' if mode == 'api' else 'mock' }})</span><div class="resp">{{ response_html|safe }}</div></div>{% endif %}
+</div>
+<script>
+// Progressive enhancement: the form also works without JavaScript (full page POST).
+(function () {
+  var form = document.getElementById('askForm'), btn = document.getElementById('submitBtn'),
+      ta = document.getElementById('prompt'), count = document.getElementById('count'),
+      out = document.getElementById('result'), max = Number(form.dataset.max);
+  function upd() { count.textContent = ta.value.length + ' / ' + max; count.className = 'count' + (ta.value.length > max ? ' over' : ''); }
+  ta.addEventListener('input', upd); upd();
+  function show(cls, text, html) {
+    out.textContent = '';
+    if (cls === 'error') { var m = document.createElement('div'); m.className = 'msg error'; m.setAttribute('role', 'alert'); m.textContent = text; out.appendChild(m); }
+    if (html) { var c = document.createElement('div'); c.className = 'card'; var b = document.createElement('b'); b.textContent = 'Response';
+      var p = document.createElement('div'); p.className = 'resp'; p.innerHTML = html; /* sanitised on the server */ c.appendChild(b); c.appendChild(p); out.appendChild(c); }
+  }
+  form.addEventListener('submit', function (e) {
+    if (!window.fetch) return;
+    e.preventDefault();
+    btn.disabled = true; btn.textContent = 'Thinking...';
+    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'fetch', 'Accept': 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { show(d.status === 'success' ? 'ok' : 'error', d.message, d.html); })
+      .catch(function () { show('error', 'Network problem: could not reach the server.'); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Send'; });
+  });
+})();
+</script>
+{% endblock %}

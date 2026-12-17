@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% block title %}{{ dev.hostname }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('dashboard') }}">&larr; Dashboard</a></p>
+<h2 style="margin-top:0">{{ dev.hostname }} <span class="muted">({{ dev.vendor }} &middot; {{ dev.source_file }})</span></h2>
+<div class="grid g5">
+<div class="card stat"><b>{{ dev.loopback0_ip or 'missing' }}</b><span>Loopback0</span></div>
+<div class="card stat"><b>{{ dev.ospf_areas if dev.ospf_enabled else '-' }}</b><span>OSPF area(s) &middot; RID {{ dev.ospf_router_id or '-' }}</span></div>
+<div class="card stat"><b>{{ dev.bgp_asn or ('?' if dev.bgp_enabled else '-') }}</b><span>BGP AS &middot; RID {{ dev.bgp_router_id or '-' }}</span></div>
+<div class="card stat"><b>{{ interfaces | length }}</b><span>Interfaces</span></div>
+<div class="card stat"><b>{{ acls | map(attribute='acl_name') | unique | list | length }}</b><span>ACLs / filters</span></div></div>
+
+<h2>Validation results</h2>
+<div class="tablewrap"><table><thead><tr><th>Check</th><th>Status</th><th>Message</th></tr></thead><tbody>
+{% for v in validations %}<tr><td>{{ v.check_name }}</td><td><span class="badge {{ v.status }}">{{ v.status }}</span></td><td>{{ v.message }}</td></tr>{% endfor %}</tbody></table></div>
+
+<h2>Interfaces</h2>
+<div class="tablewrap"><table><thead><tr><th>Name</th><th>IP / prefix</th><th>Subnet</th><th>OSPF area</th><th>Admin</th><th>Description</th></tr></thead><tbody>
+{% for i in interfaces %}<tr><td>{{ i.name }}</td><td>{{ i.ip or '-' }}{% if i.prefixlen is not none %}/{{ i.prefixlen }}{% endif %}</td><td>{{ i.subnet or '-' }}</td><td>{{ i.ospf_area if i.ospf_area is not none else '-' }}</td><td>{{ 'shutdown' if i.shutdown else 'up' }}</td><td>{{ i.description }}</td></tr>{% endfor %}</tbody></table></div>
+
+<div class="grid g2">
+<div><h2>OSPF networks</h2><div class="tablewrap"><table><thead><tr><th>Network</th><th>Wildcard</th><th>Area</th></tr></thead><tbody>
+{% for n in networks %}<tr><td>{{ n.network }}</td><td>{{ n.wildcard or '-' }}</td><td>{{ n.area }}</td></tr>{% else %}<tr><td colspan="3" class="empty">None</td></tr>{% endfor %}</tbody></table></div></div>
+<div><h2>BGP neighbors</h2><div class="tablewrap"><table><thead><tr><th>Neighbor</th><th>Remote AS</th></tr></thead><tbody>
+{% for n in neighbors %}<tr><td>{{ n.neighbor_ip }}</td><td>{{ n.remote_as or '?' }}</td></tr>{% else %}<tr><td colspan="2" class="empty">None</td></tr>{% endfor %}</tbody></table></div></div>
+</div>
+
+<h2>ACL / security rules</h2>
+<div class="tablewrap"><table><thead><tr><th>ACL</th><th>Action</th><th>Rule</th></tr></thead><tbody>
+{% for a in acls %}<tr><td>{{ a.acl_name }}</td><td>{{ a.action or '-' }}</td><td><code>{{ a.rule_text }}</code></td></tr>{% else %}<tr><td colspan="3" class="empty">None</td></tr>{% endfor %}</tbody></table></div>
+
+<h2>Log risk findings</h2>
+<div class="tablewrap"><table><thead><tr><th>Risk</th><th>Event</th><th>Detail</th><th>Count</th><th>First / last seen</th><th>Recommendation</th></tr></thead><tbody>
+{% for r in risks %}<tr><td><span class="badge {{ r.risk_level }}">{{ r.risk_level }}</span></td><td>{{ r.event }}</td><td>{{ r.event_detail }}</td><td>{{ r.count }}</td><td>{{ r.first_seen }}<br>{{ r.last_seen }}</td><td>{{ r.recommendation }}</td></tr>
+{% else %}<tr><td colspan="6" class="empty">No log findings for this device</td></tr>{% endfor %}</tbody></table></div>
+
+<h2>Latest log events (max 50)</h2>
+<div class="tablewrap"><table><thead><tr><th>Time</th><th>Sev</th><th>Category</th><th>Message</th><th>Risk</th></tr></thead><tbody>
+{% for e in events %}<tr><td>{{ e.timestamp }}</td><td>{{ e.severity }}</td><td>{{ e.category }}</td><td>{{ e.message }}</td><td><span class="badge {{ e.risk_level }}">{{ e.risk_level }}</span></td></tr>
+{% else %}<tr><td colspan="5" class="empty">No log events</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

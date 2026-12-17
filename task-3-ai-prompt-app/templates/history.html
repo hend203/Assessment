@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}History{% endblock %}
+{% block content %}
+<form class="card" method="get"><label for="q">Search prompts and responses</label>
+<div class="row" style="margin-top:4px"><input type="text" id="q" name="q" value="{{ q }}" placeholder="keyword" style="flex:1"><button>Search</button>
+<a class="btn" style="background:#64748b" href="{{ url_for('export_history', q=q) }}">Export CSV</a></div></form>
+{% if usage %}<div class="card"><b>Usage per template</b><div style="margin-top:6px">{% for u in usage %}<span class="tag">{{ templates[u.template].label if u.template in templates else u.template }}: {{ u.c }}</span>{% endfor %}</div></div>{% endif %}
+<div class="card"><b>{{ total }} result(s)</b>{% if q %} for “{{ q }}”{% endif %}
+{% for r in rows %}<div class="item">
+<div class="muted"><span class="tag {{ r.status }}">{{ r.status }}</span><span class="tag">{{ r.provider_mode }}</span><span class="tag">{{ templates[r.template].label if r.template in templates else r.template }}</span> {{ r.created_at }}</div>
+<p style="margin:8px 0 4px"><b>Prompt:</b> {{ r.prompt }}</p><details><summary>Show response</summary><div class="resp">{{ r.response|markdown|safe }}</div></details></div>
+{% else %}<p class="muted">No history yet. <a href="{{ url_for('index') }}">Ask something</a>.</p>{% endfor %}
+{% if pages > 1 %}<div class="pager">{% if page > 1 %}<a href="{{ url_for('history', q=q, page=page-1) }}">&larr; Newer</a>{% endif %}Page {{ page }} / {{ pages }} {% if page < pages %}<a href="{{ url_for('history', q=q, page=page+1) }}">Older &rarr;</a>{% endif %}</div>{% endif %}
+</div>
+{% endblock %}

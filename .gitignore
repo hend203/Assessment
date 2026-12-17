@@ -1,0 +1,13 @@
+@"
+.venv/
+**/.venv/
+.venv-broken/
+**/.venv-broken/
+__pycache__/
+*.pyc
+.env
+**/.env
+.pytest_cache/
+instance/
+"@ | Out-File -Encoding utf8 .gitignore
+.vscode/

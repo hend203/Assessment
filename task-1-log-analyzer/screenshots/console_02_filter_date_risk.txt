@@ -1,0 +1,22 @@
+Reading 4 file(s) from /home/claude/assessment-submission/task-1-log-analyzer/logs: 2025-10-17-R1-R2.txt, 2025-10-18-R3-R4.txt, 2025-10-19-mixed.txt, 2025-10-20-critical.txt
+Wrote /home/claude/assessment-submission/task-1-log-analyzer/output/events.csv, /home/claude/assessment-submission/task-1-log-analyzer/output/risk_report.csv, /home/claude/assessment-submission/task-1-log-analyzer/output/network_events.db
+
+=== Parsing summary ===
+Events parsed : 109   Unparsable lines skipped: 0
+By category   : Interface=39, CPU=20, BGP=18, SNMP/Security=18, Thermal=14
+By device     : R1=43, R2=19, R3=20, R4=27
+Risk findings : Critical=1, High=6, Medium=13, Low=18
+Thermal alarms: 7 recovered, average recovery 49s
+
+Active filters: {'date': ['2025-10-20'], 'risk': ['Critical', 'High']}
+
+=== Events (1 match) ===
+Time                 Dev  Sev   Category  Interface  BGP_Neighbor  Src_IP  Thr  Risk      Message                     
+-------------------  ---  ----  --------  ---------  ------------  ------  ---  --------  ----------------------------
+2025-10-20 09:22:55  R4   INFO  CPU                                        95   Critical  CPU utilization exceeded 95%
+
+=== Risk report (2 match) ===
+Risk      Device  Event      Event_Detail  Count  First_Seen           Last_Seen          
+--------  ------  ---------  ------------  -----  -------------------  -------------------
+Critical  R4      CPU Spike  CPU > 80%     2      2025-10-18 09:59:00  2025-10-20 09:22:55
+High      R1      CPU Spike  CPU > 80%     4      2025-10-17 08:38:21  2025-10-20 09:33:19

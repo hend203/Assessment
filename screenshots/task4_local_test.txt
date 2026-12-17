@@ -1,0 +1,82 @@
+NOTE: LOCAL SANITY TEST, NOT YOUR VMs. Both 'vm1' and 'vm2' were aliases of the same Linux container
+(connection=local, run as root, no systemd, no default route), so vm1/vm2 share one filesystem and the
+first-run 'changed' counts are split between them. Replace this file with output from your two real VMs.
+
+$ ansible -i test-local/inventory_local.ini all -m ping
+vm1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+vm2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+
+$ ansible-playbook -i test-local/inventory_local.ini basic_setup.yml -e ansible_become=false   # RUN 2 (after run 1)
+
+PLAY [Basic setup for lab VMs] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [vm1]
+ok: [vm2]
+
+TASK [Show hostname, OS family, IP address and uptime (from gathered facts)] ***
+ok: [vm1] => {
+    "msg": [
+        "Hostname  : vm",
+        "OS family : Debian (Ubuntu 24.04)",
+        "IP address: n/a",
+        "Uptime    : 0.15 hours"
+    ]
+}
+ok: [vm2] => {
+    "msg": [
+        "Hostname  : vm",
+        "OS family : Debian (Ubuntu 24.04)",
+        "IP address: n/a",
+        "Uptime    : 0.15 hours"
+    ]
+}
+
+TASK [Install the tree package] ************************************************
+ok: [vm2]
+ok: [vm1]
+
+TASK [Create the lab folder /tmp/ansible_lab] **********************************
+ok: [vm2]
+ok: [vm1]
+
+TASK [Copy the MOTD message file to the lab folder] ****************************
+ok: [vm2]
+ok: [vm1]
+
+TASK [Copy the MOTD message to /etc/motd] **************************************
+ok: [vm2]
+ok: [vm1]
+
+TASK [Collect service facts] ***************************************************
+ok: [vm2]
+ok: [vm1]
+
+TASK [Pick the SSH service name for this OS (ssh on Debian/Ubuntu, sshd on RedHat and others)] ***
+ok: [vm1]
+ok: [vm2]
+
+TASK [Report the SSH service status] *******************************************
+ok: [vm1] => {
+    "msg": "No ssh/sshd service found on vm (service name differs on this OS). "
+}
+ok: [vm2] => {
+    "msg": "No ssh/sshd service found on vm (service name differs on this OS). "
+}
+
+PLAY RECAP *********************************************************************
+vm1                        : ok=9    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+vm2                        : ok=9    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

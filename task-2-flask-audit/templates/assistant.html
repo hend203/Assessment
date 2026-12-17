@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}AI Assistant{% endblock %}
+{% block content %}
+<h2 style="margin-top:0">AI Audit Assistant</h2>
+<form class="card filters" method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<div><label>Scope</label><select name="scope"><option value="">All devices</option>{% for h in hosts %}<option {{ 'selected' if scope == h }}>{{ h }}</option>{% endfor %}</select></div>
+<button id="go" type="submit" onclick="this.form.requestSubmit?0:0">Generate report</button>
+<span class="muted">Engine: {{ engine }}. Combines validation results, log risks and correlated incidents into prioritised actions with suggested CLI fixes.</span>
+</form>
+{% if result %}
+{% if result.notice %}<div class="flash {{ 'warning' if result.mode == 'offline' and engine != 'offline rule-based' else 'info' }}">{{ result.notice }}</div>{% endif %}
+<div class="card"><b>Report</b> <span class="badge {{ 'Low' if result.mode == 'llm' else 'None' }}">{{ 'written by ' ~ result.provider if result.mode == 'llm' else 'offline analysis' }}</span>
+<div class="md" style="margin-top:12px">{{ result.text | md }}</div>
+<textarea id="rawmd" hidden>{{ result.text }}</textarea>
+<p><button type="button" class="secondary" id="dl">Download .md</button> <button type="button" class="secondary" id="cp">Copy Markdown</button></p></div>
+<script>
+(function () {
+  var raw = document.getElementById('rawmd');
+  document.getElementById('dl').addEventListener('click', function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([raw.value], { type: 'text/markdown' }));
+    a.download = 'audit_report.md'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  document.getElementById('cp').addEventListener('click', function () {
+    var b = this; (navigator.clipboard ? navigator.clipboard.writeText(raw.value) : Promise.reject()).then(function () { b.textContent = 'Copied!'; }, function () { raw.hidden = false; raw.select(); });
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}
