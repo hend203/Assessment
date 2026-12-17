@@ -85,3 +85,15 @@ CREATE INDEX IF NOT EXISTS idx_interfaces_device ON interfaces(device_id);
 CREATE INDEX IF NOT EXISTS idx_events_device ON log_events(device_name);
 CREATE INDEX IF NOT EXISTS idx_events_time ON log_events(timestamp);
 CREATE INDEX IF NOT EXISTS idx_validation_status ON validation_results(status);
+
+CREATE TABLE IF NOT EXISTS agent_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    goal TEXT NOT NULL,
+    mode TEXT NOT NULL,              -- llm | offline
+    provider TEXT,
+    steps_json TEXT NOT NULL,
+    report TEXT NOT NULL,
+    notice TEXT,
+    duration_ms INTEGER
+);

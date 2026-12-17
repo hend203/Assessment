@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% block title %}Security Agent{% endblock %}
+{% block content %}
+<h2 style="margin-top:0">Agentic Network Security Auditor</h2>
+<form class="card" method="post" id="agentForm">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>Goal - tell the agent what to achieve; it plans, calls read-only tools, decides what to dig into, and writes the report</label>
+<textarea class="goal" name="goal" id="goal" maxlength="{{ max_goal }}" placeholder="e.g. Analyze my network and identify critical security issues.">{{ run.goal if run else '' }}</textarea>
+<div style="margin:6px 0">
+{% for g in ["Analyze my network and identify critical security issues.", "Full audit: list every problem with fixes.", "Investigate R4 and explain what is going wrong.", "Check ACLs and SNMP security across all devices."] %}<button type="button" class="goalbtn" data-goal="{{ g }}">{{ g }}</button>{% endfor %}</div>
+<button id="runBtn">Run agent</button>
+<span class="muted">Engine: {{ engine }} &middot; read-only (the agent can never change a device) &middot; max steps bounded</span>
+</form>
+{% if run %}
+{% if run.notice %}<div class="flash info">{{ run.notice }}</div>{% endif %}
+<div class="grid" style="grid-template-columns:minmax(260px,1fr) minmax(0,2.2fr);align-items:start">
+<div><h2 style="margin-top:0">Agent trace <span class="muted" style="font-weight:400">({{ run.steps | selectattr('kind','equalto','tool') | list | length }} tool calls, {{ run.duration_ms }} ms, {{ 'LLM: ' ~ run.provider if run.mode == 'llm' else 'offline agent' }})</span></h2>
+<ol class="steps" style="list-style:none">
+{% for s in run.steps %}<li>
+{% if s.kind == 'tool' %}<span class="tag {{ 'tool' if s.ok else 'err' }}">tool</span><code>{{ s.tool }}({% for k, v in s.args.items() %}{{ k }}={{ v }}{{ ', ' if not loop.last }}{% endfor %})</code><span class="out">&rarr; {{ s.summary }}</span>
+{% else %}<span class="tag {{ s.kind }}">{{ s.kind }}</span><pre class="txt">{{ s.text }}</pre>{% endif %}</li>{% endfor %}
+<li><span class="tag" style="background:#2f855a">final</span> report written</li></ol></div>
+<div><div class="card" style="margin-top:0"><b>Final report</b>
+<div class="md" style="margin-top:8px">{{ run.report | md }}</div>
+<textarea id="rawmd" hidden>{{ run.report }}</textarea>
+<p><button type="button" class="secondary" id="dl">Download .md</button></p></div></div>
+</div>
+<script>
+document.getElementById('dl').addEventListener('click', function () {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([document.getElementById('rawmd').value], { type: 'text/markdown' }));
+  a.download = 'security_audit.md'; document.body.appendChild(a); a.click(); a.remove();
+});
+</script>
+{% endif %}
+{% if runs %}<h2>Previous runs</h2><div class="tablewrap"><table><thead><tr><th>When</th><th>Goal</th><th>Mode</th></tr></thead><tbody>
+{% for r in runs %}<tr><td>{{ r.created_at }}</td><td><a href="{{ url_for('agent_run', run_id=r.id) }}">{{ r.goal }}</a></td><td>{{ r.mode }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<script>
+document.querySelectorAll('.goalbtn').forEach(function (b) { b.addEventListener('click', function () { document.getElementById('goal').value = b.dataset.goal; }); });
+document.getElementById('agentForm').addEventListener('submit', function () { var b = document.getElementById('runBtn'); b.disabled = true; b.textContent = 'Agent is working...'; });
+</script>
+{% endblock %}

@@ -1,0 +1,1 @@
+"""Agentic Network Security Auditor: a goal-driven agent that plans, calls read-only tools and writes a report."""

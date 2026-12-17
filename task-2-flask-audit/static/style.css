@@ -40,3 +40,10 @@ code{background:#edf2f7;padding:1px 5px;border-radius:4px}
 .md pre{background:#1a202c;color:#e2e8f0;padding:12px;border-radius:7px;overflow-x:auto;margin:8px 0}.md pre code{background:none;color:inherit;padding:0}
 .md table{border-collapse:collapse;margin:8px 0}.md th,.md td{border:1px solid #cbd5e0;padding:5px 10px}.md th{background:#edf2f7}
 .md blockquote{border-left:4px solid #cbd5e0;margin:8px 0;padding:2px 12px;color:#4a5568}.md a{color:#2b6cb0}
+
+.steps{list-style:none;margin:0;padding:0;border-left:3px solid #cbd5e0}.steps li{margin:0 0 10px 14px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.steps .tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 8px;border-radius:10px;color:#fff;margin-right:8px}
+.tag.plan{background:#6b46c1}.tag.tool{background:#2b6cb0}.tag.decision{background:#dd6b20}.tag.err{background:var(--fail)}
+.steps code{font-size:12px}.steps .out{color:var(--muted);display:block;margin-top:2px}.steps pre.txt{white-space:pre-wrap;margin:4px 0 0;font:13px/1.45 inherit}
+.goalbtn{background:#e2e8f0;color:#1a202c;border:0;border-radius:14px;padding:4px 12px;font-size:12px;cursor:pointer;margin:2px 4px 2px 0}
+textarea.goal{width:100%;min-height:70px;padding:9px;border:1px solid #cbd5e0;border-radius:6px;font:inherit}

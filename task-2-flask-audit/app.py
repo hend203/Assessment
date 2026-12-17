@@ -6,6 +6,7 @@ Configuration comes from environment variables / .env (see .env.example).
 import csv
 import hmac
 import io
+import json
 import logging
 import os
 import secrets
@@ -25,6 +26,8 @@ except ImportError:  # pragma: no cover
 import log_engine as le
 from config_parser import parse_config
 import ai_assistant
+from agent.agent import run_agent
+from agent.safety import MAX_GOAL_CHARS
 from mdrender import render_markdown
 from validation import run_validations
 
@@ -53,10 +56,16 @@ def create_app(test_config=None):
         ADMIN_USERNAME=os.getenv("ADMIN_USERNAME", ""),
         ADMIN_PASSWORD=os.getenv("ADMIN_PASSWORD", ""),
         SAMPLE_DIR=str(BASE_DIR / "sample_data"),
+        AGENT_MAX_STEPS=int(os.getenv("AGENT_MAX_STEPS", "8")),
         AI_PROVIDER=os.getenv("AI_PROVIDER", "").strip().lower(),
         GROQ_API_KEY=os.getenv("GROQ_API_KEY", "").strip(),
         GROQ_MODEL=os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
-        GROQ_BASE_URL=os.getenv( "GROQ_BASE_URL","https://api.groq.com/openai/v1"),
+        GROQ_BASE_URL=os.getenv("GROQ_BASE_URL", "https://api.groq.com/openai/v1"),
+        GROQ_REASONING_EFFORT=os.getenv("GROQ_REASONING_EFFORT", "low").strip(),
+        XAI_API_KEY=os.getenv("XAI_API_KEY", "").strip(),
+        XAI_MODEL=os.getenv("XAI_MODEL", "grok-4"),
+        XAI_BASE_URL=os.getenv("XAI_BASE_URL", "https://api.x.ai/v1"),
+        XAI_REASONING_EFFORT="",
         ANTHROPIC_API_KEY=os.getenv("ANTHROPIC_API_KEY", "").strip(),
         ANTHROPIC_MODEL=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
         AI_TIMEOUT_SECONDS=float(os.getenv("AI_TIMEOUT_SECONDS", "60")),
@@ -348,7 +357,7 @@ def register_routes(app):
     def reset():
         db = get_db()
         for table in ("validation_results", "log_risks", "log_events", "acl_rules", "bgp_neighbors",
-                      "ospf_networks", "incidents", "routing_protocols", "interfaces", "devices"):
+                      "ospf_networks", "incidents", "agent_runs", "routing_protocols", "interfaces", "devices"):
             db.execute(f"DELETE FROM {table}")
         db.commit()
         flash("All data cleared.", "info")
@@ -454,6 +463,40 @@ def register_routes(app):
                 result = ai_assistant.generate_report(db, scope or None, app.config)
         return render_template("assistant.html", hosts=hosts, scope=scope, result=result,
                                engine=ai_assistant.PROVIDER_NAMES[ai_assistant.resolve_provider(app.config)])
+
+    def _agent_view(run, runs):
+        return render_template("agent.html", run=run, runs=runs, max_goal=MAX_GOAL_CHARS,
+                               engine=ai_assistant.PROVIDER_NAMES[ai_assistant.resolve_provider(app.config)])
+
+    @app.route("/agent", methods=["GET", "POST"])
+    def agent():
+        db = get_db()
+        run = None
+        if request.method == "POST":
+            goal = " ".join(request.form.get("goal", "").split())
+            if not goal:
+                flash("Describe the goal for the agent first.", "warning")
+            elif db.execute("SELECT COUNT(*) FROM devices").fetchone()[0] == 0:
+                flash("Upload configs or load the sample data first.", "warning")
+            else:
+                run = run_agent(db, goal, app.config)
+                cur = db.execute("INSERT INTO agent_runs (created_at,goal,mode,provider,steps_json,report,notice,duration_ms) VALUES (?,?,?,?,?,?,?,?)",
+                                 (datetime.now().strftime(le.TS_FORMAT), run["goal"], run["mode"], run["provider"],
+                                  json.dumps(run["steps"]), run["report"], run["notice"], run["duration_ms"]))
+                db.commit()
+                run["id"] = cur.lastrowid
+        runs = db.execute("SELECT id, created_at, goal, mode FROM agent_runs ORDER BY id DESC LIMIT 8").fetchall()
+        return _agent_view(run, runs)
+
+    @app.get("/agent/run/<int:run_id>")
+    def agent_run(run_id):
+        db = get_db()
+        row = db.execute("SELECT * FROM agent_runs WHERE id=?", (run_id,)).fetchone()
+        if row is None:
+            abort(404, "Agent run not found.")
+        run = dict(row, steps=json.loads(row["steps_json"]))
+        runs = db.execute("SELECT id, created_at, goal, mode FROM agent_runs ORDER BY id DESC LIMIT 8").fetchall()
+        return _agent_view(run, runs)
 
     @app.route("/export")
     def export():

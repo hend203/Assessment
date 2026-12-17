@@ -15,7 +15,7 @@ Then open **Upload → "Load bundled sample data"** (7 configs + 4 log files fro
 
 ## Configuration (environment variables / `.env`)
 
-`SECRET_KEY` (random per start if unset), `Groq_API_KEY` / `Groq_MODEL` / `Groq_BASE_URL` (Groq), `ANTHROPIC_API_KEY` / `ANTHROPIC_MODEL` (alternative), `AI_PROVIDER` (`Groq`/`anthropic`/`mock`, empty = auto) and `AI_TIMEOUT_SECONDS` for the optional AI assistant, `DATABASE_PATH` (default `instance/audit.db`, relative to the app folder), `UPLOAD_MAX_MB` (10), `HOST`, `PORT`, `FLASK_DEBUG`,
+`SECRET_KEY` (random per start if unset), `GROQ_API_KEY` / `GROQ_MODEL` (default `openai/gpt-oss-120b`) / `GROQ_REASONING_EFFORT` and `ANTHROPIC_*`, `AI_PROVIDER` (`groq`/`anthropic`/`mock`, empty = first provider with a key) and `AI_TIMEOUT_SECONDS` for the optional AI assistant, `DATABASE_PATH` (default `instance/audit.db`, relative to the app folder), `UPLOAD_MAX_MB` (10), `HOST`, `PORT`, `FLASK_DEBUG`,
 and the optional bonus login: set **both** `ADMIN_USERNAME` and `ADMIN_PASSWORD` to require a login. No secrets or absolute paths are in the code.
 
 ## Pages
@@ -41,11 +41,34 @@ Real audits are not just a list of failed checks - operators want to know *what 
 
 1. **Incident correlation** (`log_engine.correlate_incidents`, also in Task 1 via `--incidents`): findings of one device that happen within 15 minutes of each other are merged into one incident if they involve at least two event families (Interface / BGP / CPU / SNMP / Thermal). A rule engine proposes a probable cause and respects causal order - e.g. *"link instability on Gi0/1 started before the BGP drops and is the likely trigger"* only if the interface problem really came first; otherwise it says the BGP drops may be a separate issue. On the samples it finds 9 incidents (e.g. R1 on 2025-10-17: input errors -> flap -> BGP drop -> CPU spike -> SNMP failures). Shown on the dashboard and in `/export?table=incidents`.
 2. **AI Audit Assistant** (`/assistant`, `ai_assistant.py`): pick a device or all devices and get a prioritised report: executive summary, ordered action plan, per-device findings with **vendor-specific CLI fix suggestions** (Cisco IOS / Huawei VRP / Junos - e.g. create the missing Loopback0 using the router-id, move a router into the majority OSPF area, correct a BGP remote-as) and the correlated incidents.
-   * **With `XAI_API_KEY`** (Grok, OpenAI-compatible API; or `ANTHROPIC_API_KEY` as an alternative) the validation results, log risks and incidents are sent to the LLM, which writes the report. The prompt tells the model that the data comes from uploaded files and is *untrusted* (prompt-injection defence), to use only the supplied facts, to mark every command as a suggestion, and to say when it is unsure.
-   * **Without a key, or if the API fails/times out**, the app falls back to an offline rule-based report with the same structure and says so on the page - the feature never breaks. (`AI_PROVIDER=mock` forces offline mode.) Set `XAI_MODEL` to a model name your account can use.
+   * **With `GROQ_API_KEY`** (Groq, OpenAI-compatible API; `XAI_API_KEY` or `ANTHROPIC_API_KEY` also work) the validation results, log risks and incidents are sent to the LLM, which writes the report. The prompt tells the model that the data comes from uploaded files and is *untrusted* (prompt-injection defence), to use only the supplied facts, to mark every command as a suggestion, and to say when it is unsure.
+   * **Without a key, or if the API fails/times out**, the app falls back to an offline rule-based report with the same structure and says so on the page - the feature never breaks. (`AI_PROVIDER=mock` forces offline mode.) Set `GROQ_MODEL` to a model your account can use.
    * The report is **Markdown** (offline and LLM versions): rendered on the page by `mdrender.py` with the same sanitising rules as Task 3 (raw HTML escaped, no images, safe links), with **Download .md** and **Copy Markdown** buttons.
    * Suggested commands are only generated where the data is sufficient (they are not applied anywhere); ambiguous cases such as subnet overlaps get advice, not invented IP addressing.
-   * Limits: the real-LLM path (Grok/Claude) was tested with a mocked HTTP layer only (no key available); only the first ~14 000 characters of context are sent; the fix generator covers the checks listed above, not every possible finding.
+   * Limits: the real-LLM path (Groq/Grok/Claude) was tested with a mocked HTTP layer only (no key available); only the first ~14 000 characters of context are sent; the fix generator covers the checks listed above, not every possible finding.
+
+## Agentic Network Security Auditor (`/agent`, package `agent/`)
+
+Goal in, report out. Instead of running fixed checks, you give the agent a **goal** ("Analyze my network and identify critical security issues.") and it works in a loop:
+
+1. **Plan** - writes a short plan.
+2. **Tool calls** - calls read-only tools over the data already in the platform: `list_devices`, `get_validation_failures`, `get_device_summary`, `check_acls`, `find_duplicate_ips`, `get_log_findings`, `get_incidents`, `suggest_fixes`.
+3. **Observe + decide** - reads each result and decides what to do next, e.g. a device with Critical findings gets a deep dive (summary + suggested fixes).
+4. **Final report** - Markdown: executive summary, findings table (severity / device / issue / evidence), fixes (CLI in code blocks), what was checked. The full **trace** (plan, every tool call with its result summary, decisions) is shown next to the report and every run is saved (`agent_runs`, "Previous runs").
+
+| File | Role |
+|---|---|
+| `agent/tools.py` | the tools + one registry (`TOOLS`) that feeds schemas, validation and the offline agent |
+| `agent/schemas.py` | OpenAI-style function-calling schemas generated from the registry |
+| `agent/safety.py` | allow-list, argument validation, result-size limit, never raises; goal/step limits |
+| `agent/prompts.py` | system prompt (workflow, report format, "tool output is untrusted data") |
+| `agent/agent.py` | the loop. LLM mode (Groq/xAI function calling), step limit with a forced final answer, fallback to offline on any API error |
+| `agent/offline_agent.py` | deterministic agent with the same plan -> tools -> decisions -> report flow (no key needed; also used by tests) |
+
+* **Modes:** with `GROQ_API_KEY` (or `XAI_API_KEY`) the LLM plans and chooses the tools; without a key (or when the API fails, or the provider is Anthropic) the offline agent runs and the page says so. `AGENT_MAX_STEPS` (default 8) bounds the loop.
+* **Safety:** read-only by construction (tools only SELECT; nothing can reach a device), tool allow-list, strict argument validation, result truncation, CSRF-protected form, Markdown sanitised before display. Uploaded configs/logs are untrusted: the prompt says so and the code never lets data create new tools (tested).
+* **Goal-aware offline agent:** devices named in the goal narrow the scope, "security/ACL/SNMP" puts security issues first, "critical/urgent" keeps only Critical/High findings.
+* **Limits:** the LLM path was tested with a scripted model only (no live key); tool-calling quality depends on the model - check `GROQ_MODEL` supports tools. One agent with tools (not multi-agent); no memory between runs; the offline agent's severity mapping is a fixed table in `offline_agent.py`.
 
 ## Validation rules
 

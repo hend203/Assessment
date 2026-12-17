@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
 <body>
 <header class="top"><h1>Network Audit Platform</h1>
-<nav><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('upload') }}">Upload</a><a href="{{ url_for('assistant') }}">AI Assistant</a>
+<nav><a href="{{ url_for('dashboard') }}">Dashboard</a><a href="{{ url_for('upload') }}">Upload</a><a href="{{ url_for('assistant') }}">AI Assistant</a><a href="{{ url_for('agent') }}">Security Agent</a>
 <a href="{{ url_for('export', format='csv') }}">Export CSV</a><a href="{{ url_for('export', format='xlsx') }}">Export Excel</a></nav>
 {% if auth_enabled and current_user %}<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="secondary">Log out ({{ current_user }})</button></form>{% endif %}
 </header>

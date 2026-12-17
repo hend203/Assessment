@@ -211,6 +211,10 @@ def resolve_provider(config):
         return "anthropic"
     return "mock"
 
+OPENAI_COMPAT = {
+    "groq": ("Groq", "GROQ"),
+}
+
 PROVIDER_NAMES = { "groq": "Groq",
     "anthropic": "Claude (Anthropic)",
     "mock": "offline rule-based",
